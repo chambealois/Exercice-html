@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mes Exercices</title>
+    <style>
+        /* ==========================================================================
+           DESIGN SYSTEM & VARIABLES (100% Hors-ligne, sans dépendance externe)
+           ========================================================================== */
+        :root {
+            --bg-primary: #0b0f17;
+            --bg-secondary: #131a26;
+            --bg-card: #192231;
+            --bg-card-hover: #212d40;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #3ddc84;
+            --accent-hover: #2ec772;
+            --accent-glow: rgba(61, 220, 132, 0.22);
+            --danger: #f43f5e;
+            --border: rgba(255, 255, 255, 0.08);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+            --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.18);
+            --border: rgba(15, 23, 42, 0.09);
+            --shadow-card: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* ==========================================================================
+           VUES PRINCIPALES (Accueil Premier Lancement, Bibliothèque, Lecteur)
+           ========================================================================== */
+        .view {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            flex-direction: column;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           1. ÉCRAN DE PREMIER LANCEMENT (ONBOARDING / IMPORTATION INITIALE)
+           ========================================================================== */
+        #onboardingView {
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: radial-gradient(circle at top center, var(--accent-glow) 0%, var(--bg-primary) 65%);
+        }
+
+        .onboarding-box {
+            max-width: 620px;
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .brand-badge {
+            width: 72px;
+            height: 72px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, var(--accent), #0d9488);
+            color: #062114;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 12px 30px var(--accent-glow);
+        }
+
+        .onboarding-box h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        .onboarding-box p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.55;
+            margin-bottom: 28px;
+        }
+
+        .drop-area {
+            border: 2px dashed rgba(61, 220, 132, 0.45);
+            background: rgba(61, 220, 132, 0.04);
+            border-radius: var(--radius-lg);
+            padding: 36px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .drop-area:hover, .drop-area.dragover {
+            border-color: var(--accent);
+            background: rgba(61, 220, 132, 0.12);
+            transform: scale(1.01);
+        }
+
+        .drop-area svg {
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .drop-area h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .drop-area span {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.98rem;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 50px; /* Ergonomie tactile tablette */
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #051b11;
+            box-shadow: 0 8px 20px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            padding: 10px 16px;
+            min-height: 42px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* ==========================================================================
+           2. ÉCRAN BIBLIOTHÈQUE (LISTE DES APPLICATIONS HTML ENREGISTRÉES)
+           ========================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .app-logo-sm {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--accent), #0d9488);
+            color: #051b11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .topbar-title h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .topbar-title p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper {
+            position: relative;
+            min-width: 220px;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            height: 46px;
+            padding: 0 16px 0 42px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-wrapper input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-wrapper svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .library-content {
+            flex: 1;
+            padding: 24px;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Grille de cartes optimisée tablette */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .app-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .app-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-3px);
+            border-color: rgba(61, 220, 132, 0.35);
+        }
+
+        .app-card:active {
+            transform: scale(0.98);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            flex-shrink: 0;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-menu-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .icon-btn.danger:hover {
+            background: rgba(244, 63, 94, 0.18);
+            color: var(--danger);
+            border-color: rgba(244, 63, 94, 0.4);
+        }
+
+        .card-body h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        /* ==========================================================================
+           3. LECTEUR PLEIN ÉCRAN (AFFICHAGE DU HTML SÉLECTIONNÉ)
+           ========================================================================== */
+        #viewerView {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #ffffff;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #htmlFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #ffffff;
+        }
+
+        /* Pilule flottante discrète de secours (et simulation bouton Retour) */
+        .floating-back-pill {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 110;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            opacity: 0.72;
+            transition: var(--transition);
+        }
+
+        .floating-back-pill:hover, .floating-back-pill:active {
+            opacity: 1;
+            transform: scale(1.03);
+            background: rgba(15, 23, 42, 0.96);
+        }
+
+        /* ==========================================================================
+           MODALES & NOTIFICATIONS (SANS ALERT / CONFIRM NATIFS)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            max-width: 520px;
+            width: 100%;
+            padding: 26px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-card h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .modal-card p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin-bottom: 18px;
+        }
+
+        .modal-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .modal-input:focus {
+            border-color: var(--accent);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .code-snippet {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+            overflow-x: auto;
+            margin-bottom: 18px;
+            line-height: 1.45;
+        }
+
+        /* Toast notification */
+        #toastBox {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            z-index: 300;
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        #toastBox.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive Tablette & Mobile */
+        @media (max-width: 640px) {
+            .topbar { padding: 12px 16px; }
+            .library-content { padding: 16px; }
+            .search-wrapper { width: 100%; order: 3; }
+            .apps-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Input fichier caché partagé pour importer un ou plusieurs .html -->
+    <input type="file" id="htmlFileInput" accept=".html,.htm,text/html" multiple style="display: none;">
+
+    <!-- ======================================================================
+         VUE 1 : PREMIER LANCEMENT (S'affiche uniquement si IndexedDB est vide)
+         ====================================================================== -->
+    <section id="onboardingView" class="view">
+        <div class="onboarding-box">
+            <div class="brand-badge">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="3" ry="3"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                </svg>
+            </div>
+            <h1>Bienvenue</h1>
+            <p>
+                Sélectionnez les exercices<strong>.html</strong> que vous souhaitez intégrer à cette application.
+                Ils seront enregistrés définitivement dans la mémoire de votre tablette pour les prochains lancements.
+            </p>
+
+            <div id="onboardingDropZone" class="drop-area" onclick="triggerFilePicker()">
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <h3>Choisir mes exercices (.html uniquement)</h3>
+                <span>Appuyez ici pour sélectionner un ou plusieurs exercice(s)</span>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                <button class="btn btn-primary" onclick="triggerFilePicker()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Sélectionner des exercices
+                </button>
+                <button class="btn btn-secondary" onclick="installDemoApps()">
+                    Charger 2 exemples pour tester
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         VUE 2 : BIBLIOTHÈQUE (S'affiche directement aux lancements suivants)
+         ====================================================================== -->
+    <section id="libraryView" class="view">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="app-logo-sm">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    </svg>
+                </div>
+                <div class="topbar-title">
+                    <h2>Mes Exercices</h2>
+                    <p id="appCounterLabel">0 application enregistrée hors-ligne</p>
+                </div>
+            </div>
+
+            <div class="search-wrapper">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Rechercher un HTML..." oninput="renderLibrary()">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" onclick="toggleTheme()" title="Changer le thème Clair / Sombre">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                    </svg>
+                </button>
+                <button class="icon-btn" onclick="openModal('apkInfoModal')" title="Infos intégration APK & Bouton Retour">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </button>
+                <button class="btn btn-primary" onclick="triggerFilePicker()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Ajouter des HTML</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="library-content" id="libraryDropZone">
+            <div id="appsGrid" class="apps-grid"></div>
+        </main>
+    </section>
+
+    <!-- ======================================================================
+         VUE 3 : LECTEUR PLEIN ÉCRAN (Affiche le HTML cliqué + Gestion Retour)
+         ====================================================================== -->
+    <section id="viewerView" class="view">
+        <iframe id="htmlFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
+        
+        <!-- Bouton flottant discret pour simuler ou déclencher le retour tablette -->
+        <button class="floating-back-pill" onclick="handleBackAction()" title="Retourner à la liste des HTML (Bouton Retour Tablette)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span id="viewerCurrentTitle">Liste des HTML</span>
+        </button>
+    </section>
+
+    <!-- ======================================================================
+         MODALE : RENOMMER UN FICHIER HTML
+         ====================================================================== -->
+    <div id="renameModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3>Renommer l'application HTML</h3>
+            <p>Choisissez le nom affiché sur votre écran d'accueil :</p>
+            <input type="text" id="renameInput" class="modal-input" placeholder="Nom de l'application">
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('renameModal')">Annuler</button>
+                <button class="btn btn-primary" onclick="confirmRename()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODALE : CONFIRMER LA SUPPRESSION
+         ====================================================================== -->
+    <div id="deleteModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3>Supprimer cet exercice ?</h3>
+            <p id="deleteModalText">Voulez-vous vraiment retirer cet exercice de votre liste ?</p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeModal('deleteModal')">Annuler</button>
+                <button class="btn" style="background: var(--danger); color: white;" onclick="confirmDelete()">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODALE : INFORMATION COMPILATION APK & BOUTON RETOUR TABLETTE
+         ====================================================================== -->
+    <div id="apkInfoModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3>Fonctionnement en APK Android</h3>
+            <p>
+                Ce fichier <code>index.html</code> est 100% autonome et stocke vos pages dans <strong>IndexedDB</strong> (sans limite de 5 Mo).
+                Lorsque vous cliquez sur un exercice, il utilise <code>history.pushState()</code> : le bouton <strong>Retour</strong> de votre tablette Android vous ramène automatiquement sur la liste des HTML.
+            </p>
+            <div class="code-snippet">// Code Android WebView (MainActivity.java) pour le bouton Retour :
+@Override
+public void onBackPressed() {
+    if (webView.canGoBack()) {
+        webView.goBack(); // Revient à la liste des HTML !
+    } else {
+        super.onBackPressed();
+    }
+}</div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closeModal('apkInfoModal')">Compris</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notification -->
+    <div id="toastBox"></div>
+
+    <script>
+        /* ==========================================================================
+           BASE DE DONNÉES PERSISTANTE INDEXEDDB (Stockage illimité hors-ligne)
+           ========================================================================== */
+        const DB_NAME = 'TabletHtmlLauncherDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'html_apps';
+
+        let db = null;
+        let savedApps = [];
+        let activeAppId = null;
+        let targetEditId = null;
+        let useMemoryFallback = false;
+
+        // Helpers de stockage sécurisés (évite SecurityError en environnement sandbox/blob)
+        function safeGetPref(key, defaultVal) {
+            try {
+                return window.localStorage.getItem(key) || defaultVal;
+            } catch (e) {
+                return defaultVal;
+            }
+        }
+
+        function safeSetPref(key, val) {
+            try {
+                window.localStorage.setItem(key, val);
+            } catch (e) {
+                // Ignoré en environnement sandbox restreint
+            }
+        }
+
+        function safePushHistory(stateObj, title, hashUrl) {
+            try {
+                window.history.pushState(stateObj, title, hashUrl);
+            } catch (e) {
+                try {
+                    window.history.pushState(stateObj, title);
+                } catch (err) {
+                    // Fallback si history API est restreint par l'iframe
+                }
+            }
+        }
+
+        function safeReplaceHistory(stateObj, title) {
+            try {
+                window.history.replaceState(stateObj, title);
+            } catch (e) {
+                // Fallback si history API est restreint par l'iframe
+            }
+        }
+
+        // Palette de couleurs pour les icônes automatiques
+        const CARD_COLORS = [
+            'linear-gradient(135deg, #10b981, #059669)',
+            'linear-gradient(135deg, #3b82f6, #2563eb)',
+            'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+            'linear-gradient(135deg, #f59e0b, #d97706)',
+            'linear-gradient(135deg, #ec4899, #db2777)',
+            'linear-gradient(135deg, #06b6d4, #0891b2)'
+        ];
+
+        function initDatabase() {
+            return new Promise((resolve, reject) => {
+                try {
+                    if (!window.indexedDB) {
+                        useMemoryFallback = true;
+                        return resolve(null);
+                    }
+                    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+
+                    request.onupgradeneeded = (event) => {
+                        const database = event.target.result;
+                        if (!database.objectStoreNames.contains(STORE_NAME)) {
+                            database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        }
+                    };
+
+                    request.onsuccess = (event) => {
+                        db = event.target.result;
+                        resolve(db);
+                    };
+
+                    request.onerror = (event) => {
+                        useMemoryFallback = true;
+                        resolve(null);
+                    };
+                } catch (err) {
+                    useMemoryFallback = true;
+                    resolve(null);
+                }
+            });
+        }
+
+        function getAllAppsFromDB() {
+            if (useMemoryFallback || !db) return Promise.resolve([...savedApps]);
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([...savedApps]);
+                } catch (e) {
+                    resolve([...savedApps]);
+                }
+            });
+        }
+
+        function saveAppToDB(appObj) {
+            if (useMemoryFallback || !db) return Promise.resolve();
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.put(appObj);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => resolve();
+                } catch (e) {
+                    resolve();
+                }
+            });
+        }
+
+        function deleteAppFromDB(id) {
+            if (useMemoryFallback || !db) return Promise.resolve();
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => resolve();
+                } catch (e) {
+                    resolve();
+                }
+            });
+        }
+
+        /* ==========================================================================
+           INITIALISATION AU DÉMARRAGE DE L'APPLICATION
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Restaurer le thème choisi de façon sécurisée
+            const savedTheme = safeGetPref('launcher_theme', 'dark');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+
+            // Initialiser l'état de l'historique sans passer d'URL (évite SecurityError sur blob:)
+            safeReplaceHistory({ view: 'home' }, '');
+
+            try {
+                await initDatabase();
+                savedApps = await getAllAppsFromDB();
+                savedApps.sort((a, b) => b.addedAt - a.addedAt);
+
+                // LOGIQUE CLÉ :
+                // 1er lancement (0 HTML enregistré) -> Demande quels HTML mettre dedans
+                // Lancements suivants (>= 1 HTML) -> Affiche directement la liste des HTML
+                if (savedApps.length === 0) {
+                    switchView('onboardingView');
+                } else {
+                    renderLibrary();
+                    switchView('libraryView');
+                }
+            } catch (err) {
+                switchView('onboardingView');
+            }
+
+            setupFileInputAndDragDrop();
+        });
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        /* ==========================================================================
+           IMPORTATION DE FICHIERS HTML (1er lancement et ajouts ultérieurs)
+           ========================================================================== */
+        function triggerFilePicker() {
+            document.getElementById('htmlFileInput').click();
+        }
+
+        function setupFileInputAndDragDrop() {
+            const fileInput = document.getElementById('htmlFileInput');
+            fileInput.addEventListener('change', async (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    await processHtmlFiles(e.target.files);
+                    fileInput.value = '';
+                }
+            });
+
+            // Support Glisser-Déposer sur l'accueil et sur la bibliothèque
+            ['onboardingDropZone', 'libraryDropZone'].forEach(zoneId => {
+                const zone = document.getElementById(zoneId);
+                if (!zone) return;
+
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                });
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('dragover');
+                });
+                zone.addEventListener('drop', async (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                        await processHtmlFiles(e.dataTransfer.files);
+                    }
+                });
+            });
+        }
+
+        async function processHtmlFiles(fileList) {
+            let importedCount = 0;
+
+            for (const file of fileList) {
+                const isHtml = file.name.toLowerCase().endsWith('.html') ||
+                               file.name.toLowerCase().endsWith('.htm') ||
+                               file.type === 'text/html';
+                if (!isHtml) continue;
+
+                const content = await file.text();
+                const extractedTitle = extractTitleFromHtml(content) || file.name.replace(/\.(html|htm)$/i, '');
+                const colorIndex = (savedApps.length + importedCount) % CARD_COLORS.length;
+
+                const appRecord = {
+                    id: 'html_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                    name: extractedTitle,
+                    fileName: file.name,
+                    content: content,
+                    size: file.size,
+                    color: CARD_COLORS[colorIndex],
+                    addedAt: Date.now()
+                };
+
+                await saveAppToDB(appRecord);
+                savedApps.unshift(appRecord);
+                importedCount++;
+            }
+
+            if (importedCount > 0) {
+                renderLibrary();
+                switchView('libraryView');
+                showToast(`${importedCount} fichier${importedCount > 1 ? 's' : ''} exercice ajouté${importedCount > 1 ? 's' : ''} !`);
+            } else {
+                showToast('Veuillez sélectionner uniquement des fichiers .html');
+            }
+        }
+
+        function extractTitleFromHtml(htmlString) {
+            const match = htmlString.match(/<title[^>]*>([^<]+)<\/title>/i);
+            if (match && match[1]) {
+                const clean = match[1].trim();
+                if (clean.length > 0 && clean.length < 60) return clean;
+            }
+            return null;
+        }
+
+        /* ==========================================================================
+           AFFICHAGE DE LA LISTE DES HTML ENREGISTRÉS
+           ========================================================================== */
+        function renderLibrary() {
+            const grid = document.getElementById('appsGrid');
+            const counter = document.getElementById('appCounterLabel');
+            const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+            const total = savedApps.length;
+            counter.textContent = `${total} application${total > 1 ? 's' : ''} enregistrée${total > 1 ? 's' : ''} hors-ligne`;
+
+            const filtered = savedApps.filter(app =>
+                app.name.toLowerCase().includes(query) ||
+                app.fileName.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--text-secondary);">
+                        <p style="font-size: 1.05rem; margin-bottom: 14px;">Aucun exercice ne correspond à votre recherche.</p>
+                        <button class="btn btn-primary" onclick="triggerFilePicker()">Ajouter un exercice</button>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(app => {
+                const initial = app.name.charAt(0).toUpperCase() || 'H';
+                const sizeKb = Math.max(1, Math.round(app.size / 1024));
+                return `
+                <article class="app-card" onclick="openHtmlApp('${app.id}')">
+                    <div>
+                        <div class="card-header">
+                            <div class="card-icon" style="background: ${app.color};">${escapeHtml(initial)}</div>
+                            <div class="card-menu-actions" onclick="event.stopPropagation()">
+                                <button class="icon-btn" onclick="openRenameModal('${app.id}')" title="Renommer">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                    </svg>
+                                </button>
+                                <button class="icon-btn danger" onclick="openDeleteModal('${app.id}')" title="Supprimer">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body" style="margin-top: 16px;">
+                            <h3>${escapeHtml(app.name)}</h3>
+                            <div class="card-meta">
+                                <span>${escapeHtml(app.fileName)}</span>
+                                <span>•</span>
+                                <span>${sizeKb} Ko</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span>Ouvrir l'application</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        /* ==========================================================================
+           OUVERTURE EN PLEIN ÉCRAN & INTERCEPTION DU BOUTON "RETOUR" DE LA TABLETTE
+           ========================================================================== */
+        function openHtmlApp(id) {
+            const app = savedApps.find(item => item.id === id);
+            if (!app) return;
+
+            activeAppId = id;
+            const iframe = document.getElementById('htmlFrame');
+            document.getElementById('viewerCurrentTitle').textContent = `${app.name} — Retour`;
+
+            // Injection du contenu HTML complet dans l'iframe plein écran
+            iframe.srcdoc = app.content;
+
+            // Ajouter une entrée dans l'historique du navigateur / WebView Android
+            // Ainsi, quand l'utilisateur appuie sur le bouton "Retour" de la tablette,
+            // l'événement 'popstate' est déclenché et ramène sur la liste !
+            safePushHistory({ view: 'viewer', appId: id }, app.name, `#app-${id}`);
+
+            switchView('viewerView');
+        }
+
+        function closeViewerAndReturnToList() {
+            activeAppId = null;
+            const iframe = document.getElementById('htmlFrame');
+            iframe.srcdoc = ''; // Libère la mémoire et stoppe les sons/animations
+            switchView('libraryView');
+        }
+
+        // Écouteur natif du bouton "Retour" physique/tactile de la tablette Android
+        window.addEventListener('popstate', (event) => {
+            if (activeAppId !== null) {
+                closeViewerAndReturnToList();
+            }
+        });
+
+        // Action déclenchée par le bouton flottant "Retour" à l'écran
+        function handleBackAction() {
+            if (history.state && history.state.view === 'viewer') {
+                history.back(); // Déclenche popstate proprement
+            } else {
+                closeViewerAndReturnToList();
+            }
+        }
+
+        // Support clavier (touche Échap)
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activeAppId !== null) {
+                handleBackAction();
+            }
+        });
+
+        /* ==========================================================================
+           GESTION RENOMMAGE, SUPPRESSION, THÈME & EXEMPLES
+           ========================================================================== */
+        function openRenameModal(id) {
+            const app = savedApps.find(a => a.id === id);
+            if (!app) return;
+            targetEditId = id;
+            const input = document.getElementById('renameInput');
+            input.value = app.name;
+            openModal('renameModal');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        async function confirmRename() {
+            const newName = document.getElementById('renameInput').value.trim();
+            if (!newName || !targetEditId) return;
+
+            const app = savedApps.find(a => a.id === targetEditId);
+            if (app) {
+                app.name = newName;
+                await saveAppToDB(app);
+                renderLibrary();
+                showToast('Application renommée.');
+            }
+            closeModal('renameModal');
+        }
+
+        function openDeleteModal(id) {
+            const app = savedApps.find(a => a.id === id);
+            if (!app) return;
+            targetEditId = id;
+            document.getElementById('deleteModalText').textContent =
+                `Voulez-vous vraiment retirer « ${app.name} » de votre liste ?`;
+            openModal('deleteModal');
+        }
+
+        async function confirmDelete() {
+            if (!targetEditId) return;
+            await deleteAppFromDB(targetEditId);
+            savedApps = savedApps.filter(a => a.id !== targetEditId);
+            closeModal('deleteModal');
+
+            if (savedApps.length === 0) {
+                switchView('onboardingView');
+            } else {
+                renderLibrary();
+            }
+            showToast('Fichier HTML supprimé.');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            safeSetPref('launcher_theme', next);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* ==========================================================================
+           EXEMPLES INTÉGRÉS POUR TESTER IMMÉDIATEMENT SUR TABLETTE
+           ========================================================================== */
+        async function installDemoApps() {
+            const demo1 = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bloc-Notes Rapide</title><style>body{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;margin:0}h1{color:#3ddc84}textarea{width:100%;height:65vh;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:16px;padding:16px;font-size:18px;box-sizing:border-box}</style></head><body><h1>Bloc-Notes Tablette</h1><p>Appuyez sur le bouton Retour de votre tablette pour revenir à la liste des HTML.</p><textarea id="note" placeholder="Écrivez vos notes ici..."></textarea><script>const t=document.getElementById('note');t.value=localStorage.getItem('demo_note')||'';t.oninput=()=>localStorage.setItem('demo_note',t.value);<\/script></body></html>`;
+
+            const demo2 = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculatrice Tactile</title><style>body{font-family:sans-serif;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0}#disp{width:280px;background:#1f2937;padding:20px;font-size:32px;text-align:right;border-radius:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(4,65px);gap:10px}button{height:65px;font-size:22px;border:none;border-radius:14px;background:#374151;color:#fff;font-weight:bold}button.op{background:#10b981;color:#052e16}</style></head><body><div id="disp">0</div><div class="grid"><button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op" onclick="add('/')">÷</button><button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op" onclick="add('*')">×</button><button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op" onclick="add('-')">−</button><button onclick="clr()">C</button><button onclick="add('0')">0</button><button class="op" onclick="calc()">=</button><button class="op" onclick="add('+')">+</button></div><script>let expr='';const d=document.getElementById('disp');function add(v){expr+=v;d.textContent=expr}function clr(){expr='';d.textContent='0'}function calc(){try{expr=String(eval(expr));d.textContent=expr}catch(e){d.textContent='Erreur';expr=''}}<\/script></body></html>`;
+
+            const demos = [
+                { id: 'demo_calc', name: 'Calculatrice Tactile', fileName: 'calculatrice.html', content: demo2, size: demo2.length, color: CARD_COLORS[1], addedAt: Date.now() },
+                { id: 'demo_notes', name: 'Bloc-Notes Rapide', fileName: 'bloc-notes.html', content: demo1, size: demo1.length, color: CARD_COLORS[0], addedAt: Date.now() + 1 }
+            ];
+
+            for (const item of demos) {
+                await saveAppToDB(item);
+                savedApps.unshift(item);
+            }
+
+            renderLibrary();
+            switchView('libraryView');
+            showToast('2 applications de démonstration ajoutées !');
+        }
+    </script>
+</body>
+</html>
